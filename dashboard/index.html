@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetGuard-ML Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div class="brand-name">NetGuard<span>-ML</span></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="overview">Overview</button>
+      <button class="nav-item" data-view="analyzer">Traffic Analyzer</button>
+      <button class="nav-item" data-view="analytics">Attack Analytics</button>
+      <button class="nav-item" data-view="spec">Model Spec</button>
+    </nav>
+    <div class="rail-status">
+      <div class="status-pill" id="api-pill"><span class="dot"></span><span id="api-pill-text">connecting…</span></div>
+      <div class="rail-meta mono" id="rail-feature-count"></div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <header class="stage-head">
+        <h1>Network Threat Console</h1>
+        <p class="subhead mono">CIC-IDS2017 · held-out test set · <span id="flow-count">—</span> flows</p>
+      </header>
+
+      <div class="ticker">
+  <div class="ticker-label mono">REPLAY FEED</div>
+  <div class="ticker-viewport"><div class="ticker-track" id="ticker-track"></div></div>
+</div>
+
+      <div class="grid">
+        <div class="panel gauge-panel">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 200 200" class="gauge-svg">
+              <circle cx="100" cy="100" r="86" class="gauge-track"/>
+              <circle cx="100" cy="100" r="86" class="gauge-value" id="gauge-arc"/>
+            </svg>
+            <div class="gauge-sweep"></div>
+            <div class="gauge-center">
+              <div class="gauge-number mono" id="gauge-number">0%</div>
+              <div class="gauge-label">attack share</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel kpi-panel">
+          <div class="kpi"><div class="kpi-label">flows analyzed</div><div class="kpi-value mono" id="kpi-total">—</div></div>
+          <div class="kpi"><div class="kpi-label">normal traffic</div><div class="kpi-value mono teal" id="kpi-normal">—</div></div>
+          <div class="kpi"><div class="kpi-label">attacks detected</div><div class="kpi-value mono crimson" id="kpi-attacks">—</div></div>
+          <div class="kpi"><div class="kpi-label">macro F1 (multiclass)</div><div class="kpi-value mono amber" id="kpi-f1">—</div></div>
+        </div>
+
+        <div class="panel wide">
+          <div class="panel-title">Risk score distribution</div>
+          <canvas id="risk-hist" height="90"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRAFFIC ANALYZER -->
+    <section class="view" id="view-analyzer">
+      <header class="stage-head"><h1>Traffic Analyzer</h1><p class="subhead mono">live inference via /predict</p></header>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="live">Live sample</button>
+        <button class="tab" data-tab="batch">Batch (CSV)</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-live">
+        <button class="btn" id="classify-btn">Sample + classify</button>
+        <div id="live-result" class="result-block" hidden>
+          <div class="result-row">
+            <div class="result-stat"><div class="kpi-label">prediction</div><div class="kpi-value mono" id="res-pred">—</div></div>
+            <div class="result-stat"><div class="kpi-label">attack type</div><div class="kpi-value mono amber" id="res-type">—</div></div>
+            <div class="result-stat"><div class="kpi-label">confidence</div><div class="kpi-value mono" id="res-conf">—</div></div>
+            <div class="result-stat"><div class="kpi-label">risk</div><div id="res-risk" class="risk-tag">—</div></div>
+          </div>
+          <div class="panel-title" style="margin-top:20px">SHAP — why this prediction</div>
+          <canvas id="shap-chart" height="110"></canvas>
+          <div class="mono dim" id="res-truth" style="margin-top:10px;font-size:12px"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-batch">
+        <input type="file" id="csv-input" accept=".csv" class="file-input">
+        <button class="btn" id="batch-btn" disabled>Run batch</button>
+        <div class="progress-track" id="batch-progress" hidden><div class="progress-fill"></div></div>
+        <div id="batch-result"></div>
+      </div>
+    </section>
+
+    <!-- ATTACK ANALYTICS -->
+    <section class="view" id="view-analytics">
+      <header class="stage-head"><h1>Attack Analytics</h1><p class="subhead mono">from reports/ (Day 2 multiclass model)</p></header>
+      <div class="panel wide"><div class="panel-title">Confusion matrix</div><div id="cm-table"></div></div>
+      <div class="panel wide"><div class="panel-title">False positive / false negative by class</div><div id="fpfn-table"></div></div>
+    </section>
+
+    <!-- MODEL SPEC -->
+    <section class="view" id="view-spec">
+      <header class="stage-head"><h1>Model Spec</h1></header>
+      <div class="panel wide" id="spec-table"></div>
+      <div class="panel wide limitations">
+        <div class="panel-title">Limitations</div>
+        <p class="dim">Trained on CIC-IDS2017 (2017-era traffic). Risk score is a labeled prototype, not an
+        industry-standard severity system. Heartbleed / Infiltration / Sql Injection classes have fewer
+        than 10 test samples — their per-class metrics are not statistically reliable.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

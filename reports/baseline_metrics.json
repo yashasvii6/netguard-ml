@@ -1,0 +1,30 @@
+{
+  "logistic_regression": {
+    "precision": 0.802,
+    "recall": 0.972,
+    "f1": 0.8789,
+    "roc_auc": 0.9901,
+    "false_positive_rate": 0.0494,
+    "false_negative_rate": 0.028,
+    "confusion_matrix": {
+      "tn": 393480,
+      "fp": 20427,
+      "fn": 2379,
+      "tp": 82727
+    }
+  },
+  "random_forest": {
+    "precision": 0.9946,
+    "recall": 0.9992,
+    "f1": 0.9969,
+    "roc_auc": 1.0,
+    "false_positive_rate": 0.0011,
+    "false_negative_rate": 0.0008,
+    "confusion_matrix": {
+      "tn": 413444,
+      "fp": 463,
+      "fn": 72,
+      "tp": 85034
+    }
+  }
+}

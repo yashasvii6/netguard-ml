@@ -1,0 +1,65 @@
+START: 2,830,743 rows, 78 features
+
+[1] Rows with inf/NaN removed: 2,867
+Label
+BENIGN         1777
+DoS Hulk        949
+PortScan        126
+Bot              10
+FTP-Patator       3
+DDoS              2
+
+[2] Rows with impossible negatives removed: 2,925
+Label
+BENIGN           2731
+DoS Hulk          159
+DDoS               19
+DoS GoldenEye       5
+FTP-Patator         4
+Heartbleed          4
+SSH-Patator         2
+Infiltration        1
+
+[3] Constant columns dropped (8):
+  Column: Bwd PSH Flags | Reason: same value in every row | ML: no information to learn from
+  Column: Bwd URG Flags | Reason: same value in every row | ML: no information to learn from
+  Column: Fwd Avg Bytes/Bulk | Reason: same value in every row | ML: no information to learn from
+  Column: Fwd Avg Packets/Bulk | Reason: same value in every row | ML: no information to learn from
+  Column: Fwd Avg Bulk Rate | Reason: same value in every row | ML: no information to learn from
+  Column: Bwd Avg Bytes/Bulk | Reason: same value in every row | ML: no information to learn from
+  Column: Bwd Avg Packets/Bulk | Reason: same value in every row | ML: no information to learn from
+  Column: Bwd Avg Bulk Rate | Reason: same value in every row | ML: no information to learn from
+
+[4] Duplicated columns dropped (7):
+  Column: SYN Flag Count | Reason: identical to 'Fwd PSH Flags' | ML: redundant, distorts importance scores
+  Column: CWE Flag Count | Reason: identical to 'Fwd URG Flags' | ML: redundant, distorts importance scores
+  Column: Avg Fwd Segment Size | Reason: identical to 'Fwd Packet Length Mean' | ML: redundant, distorts importance scores
+  Column: Avg Bwd Segment Size | Reason: identical to 'Bwd Packet Length Mean' | ML: redundant, distorts importance scores
+  Column: Fwd Header Length.1 | Reason: identical to 'Fwd Header Length' | ML: redundant, distorts importance scores
+  Column: Subflow Fwd Packets | Reason: identical to 'Total Fwd Packets' | ML: redundant, distorts importance scores
+  Column: Subflow Bwd Packets | Reason: identical to 'Total Backward Packets' | ML: redundant, distorts importance scores
+
+[5] Duplicate rows removed: 329,886
+    (rows identical in features but with a DIFFERENT label, info only: 718)
+
+PER-CLASS SUMMARY:
+                             before    after  removed  kept_%
+Label                                                        
+BENIGN                      2273097  2069532   203565    91.0
+DoS Hulk                     231073   172688    58385    74.7
+PortScan                     158930    90694    68236    57.1
+DDoS                         128027   127995       32   100.0
+DoS GoldenEye                 10293    10277       16    99.8
+FTP-Patator                    7938     5927     2011    74.7
+SSH-Patator                    5897     3217     2680    54.6
+DoS slowloris                  5796     5374      422    92.7
+DoS Slowhttptest               5499     5228      271    95.1
+Bot                            1966     1948       18    99.1
+Web Attack - Brute Force       1507     1470       37    97.5
+Web Attack - XSS                652      652        0   100.0
+Infiltration                     36       35        1    97.2
+Web Attack - Sql Injection       21       21        0   100.0
+Heartbleed                       11        7        4    63.6
+
+FINAL: 2,495,065 rows, 63 features
+BENIGN share after cleaning: 82.95%

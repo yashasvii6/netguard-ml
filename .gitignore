@@ -6,3 +6,4 @@ data/raw/
 data/processed/
 models/*.joblib
 .env
+reports/risk_scores.csv

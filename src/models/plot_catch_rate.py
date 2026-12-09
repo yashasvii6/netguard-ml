@@ -14,7 +14,8 @@ labels = [f"{name}*" if n < 50 else name for name, n in zip(t.index, t["size"])]
 colors = ["#9aa5b1" if name == "BENIGN" else "#2a6f97" for name in t.index]
 
 fig, ax = plt.subplots(figsize=(9, 6))
-ax.barh(labels, t["pct"], color=colors)
+bars = ax.barh(labels, t["pct"], color=colors)
+ax.bar_label(bars, labels=[f"{p:.1f}%" for p in t["pct"]], padding=3, fontsize=9)
 ax.set_xlabel("Share of flows flagged (%)")
 ax.set_title("What the autoencoder noticed without ever seeing an attack")
 ax.set_xlim(0, 100)

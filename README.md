@@ -106,6 +106,23 @@ FNR (false negative rate — an undetected attack) is the metric we prioritize m
 **Class imbalance handling:** `class_weight="balanced"` was used instead of SMOTE. With classes as small as 4–7 test samples, SMOTE's nearest-neighbor interpolation has no meaningful neighborhood to interpolate from — synthetic samples would be arbitrary. This is a deliberate tradeoff, not an oversight.
 
 ---
+## Can It Catch What It Has Never Seen?
+
+The Random Forest above is excellent at attacks it studied in training. But real attackers do not announce themselves, so I asked a harder question: what if the model has never met an attack at all?
+
+To find out, I built a small PyTorch autoencoder. It squeezes each flow's 63 numbers down to 8 and tries to rebuild the original. I trained it on Monday only, which in CIC-IDS2017 is pure normal traffic, so it learned what a calm network looks like and nothing else. Then I tested it on Tuesday to Friday, about two million flows it had never seen, attacks included. An attack that rebuilds badly sets off the alarm. The alarm line is the 99th percentile of the error on held-out Monday flows.
+
+![What the autoencoder noticed](reports/ae_catch_rate.png)
+
+**What it noticed:** PortScan (99.3%), slowloris (94.1%), Slowhttptest (89.9%) and DoS Hulk (82.1%), with ROC-AUC 0.936 overall.
+
+**What it missed:** FTP-Patator, SSH-Patator, Bot and all three web attacks sit near 0%. My guess is that at flow level they look like ordinary conversations, since a password guess barely changes a flow's size or timing. DDoS (19.7%) and GoldenEye (26.6%) were also harder than expected.
+
+**The sneaky finding:** the alarm fires on 1.0% of Monday's normal flows, as designed, but on 6.0% of normal flows from the other days. "Normal" is not one fixed thing, so a threshold learned on one day is too strict for the week.
+
+Heartbleed (7 flows) and Infiltration (35) are too small to read much into, so they are starred on the chart.
+
+Scripts: `day_split.py`, `scale.py`, `auto_encoder.py`, `train_autoencoder.py`, `score_autoencoder.py` and `plot_catch_rate.py`.
 
 ## Explainability
 
@@ -194,6 +211,14 @@ python src/preprocessing/split.py
 python src/models/train_baseline.py
 python src/models/train_multiclass.py
 python src/explainability/shap_explain.py
+
+# Autoencoder (PyTorch, CPU build)
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+python src/preprocessing/day_split.py
+python src/preprocessing/scale.py
+python src/models/train_autoencoder.py
+python src/models/score_autoencoder.py
+python src/models/plot_catch_rate.py
 
 # Run
 python -m uvicorn api.main:app --reload

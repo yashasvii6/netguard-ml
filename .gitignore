@@ -7,3 +7,11 @@ data/processed/
 models/*.joblib
 .env
 reports/risk_scores.csv
+
+models/rf_baseline.joblib
+models/rf_multiclass.joblib
+models/shap_explainer.joblib
+
+models/rf_baseline.joblib
+models/rf_multiclass.joblib
+models/shap_explainer.joblib

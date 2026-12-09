@@ -18,7 +18,7 @@ bars = ax.barh(labels, t["pct"], color=colors)
 ax.bar_label(bars, labels=[f"{p:.1f}%" for p in t["pct"]], padding=3, fontsize=9)
 ax.set_xlabel("Share of flows flagged (%)")
 ax.set_title("What the autoencoder noticed without ever seeing an attack")
-ax.set_xlim(0, 100)
+ax.set_xlim(0, 125)
 fig.text(
     0.01,
     0.01,
